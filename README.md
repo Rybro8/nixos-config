@@ -19,15 +19,26 @@ nixos/
     hyprland/    # Home Manager Hyprland + hyprlock
     apps/        # user packages, fastfetch, alacritty, Thunar archive actions
 dotfiles/        # configs not managed by Nix (rofi, zed)
+scripts/
+  fill-hardware.sh # fills the disk UUID placeholders for this machine
 ```
 
 ## Using it on a new machine
 
 1. Install NixOS with LUKS on a btrfs volume with `@`, `@home` and `@nix` subvolumes.
 2. Copy `nixos/` to `/etc/nixos`.
-3. Replace `hardware-configuration.nix` with your own
-   (`nixos-generate-config --show-hardware-config`), or fill in the two
-   `REPLACE-WITH-…-UUID` placeholders.
+3. Fill in the two `REPLACE-WITH-…-UUID` placeholders in
+   `hardware-configuration.nix` with your partition UUIDs:
+   ```
+   sudo scripts/fill-hardware.sh --dry-run   # show what it found
+   sudo scripts/fill-hardware.sh             # write /etc/nixos/hardware-configuration.nix
+   sudo scripts/fill-hardware.sh --root /mnt # from the installer, before nixos-install
+   ```
+   It finds the LUKS partition behind `/` and the EFI partition at `/boot`
+   (or takes `--luks /dev/…` / `--efi /dev/…`), and keeps a `.bak-placeholders`
+   copy. It never edits the repo copy, so real UUIDs don't get pushed.
+   On different hardware, use `nixos-generate-config --show-hardware-config`
+   for the kernel modules too.
 4. Change the user name `rybro` in `flake.nix`, `configuration.nix`, `home.nix`
    and `modules/desktop/waybar.nix`.
 5. Secure Boot: for the first build, disable `boot.lanzaboote` and enable

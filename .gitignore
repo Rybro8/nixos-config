@@ -1,0 +1,13 @@
+# backups and editor leftovers
+*.bak*
+*.save
+*.pre-*
+*~
+result
+result-*
+# never commit secrets or machine keys
+*.key
+*.pem
+id_*
+u2f_keys
+secrets/

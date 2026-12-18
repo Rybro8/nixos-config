@@ -14,7 +14,7 @@ nixos/
   modules/
     crypto/      # lanzaboote, TPM, U2F sudo, sysctl hardening
     storage/     # btrfs subvolumes, zram, tmpfs /tmp
-    networking/  # NetworkManager MAC randomisation, DNS-over-TLS, firewall, Waydroid NAT
+    networking/  # NetworkManager MAC randomisation, DNS-over-TLS, firewall, Waydroid NAT (under development)
     desktop/     # Hyprland, PipeWire, Docker, Tailscale, Steam, Waybar, wallpaper
     hyprland/    # Home Manager Hyprland + hyprlock
     apps/        # user packages, fastfetch, alacritty, Thunar archive actions

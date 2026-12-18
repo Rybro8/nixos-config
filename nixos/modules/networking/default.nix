@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, ... }:
 
 {
 
@@ -45,8 +45,11 @@
     allowedTCPPorts = [];
     allowedUDPPorts = [ config.services.tailscale.port ];
     checkReversePath = "loose";
-    # Waydroid (UNDER DEVELOPMENT): waydroid0 is not trusted. Android only gets
-    # DHCP + DNS from the host's dnsmasq; every other host service stays closed.
+    # Waydroid (UNDER DEVELOPMENT): the waydroid module adds waydroid0 to
+    # trustedInterfaces itself, so force the list back to the firewall's own
+    # "lo". Android then only gets DHCP + DNS from the host's dnsmasq; every
+    # other host service stays closed to it. (NAT forwarding is unaffected.)
+    trustedInterfaces = lib.mkForce [ "lo" ];
     interfaces.waydroid0 = {
       allowedUDPPorts = [ 53 67 ];
       allowedTCPPorts = [ 53 ];

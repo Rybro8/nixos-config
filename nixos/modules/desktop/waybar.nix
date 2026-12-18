@@ -51,8 +51,11 @@ in
       settings = [{
         layer = "top";
         position = "top";
-        height = 34;
+        # 32 px fits a laptop panel; side margins line up with Hyprland gaps_out (5).
+        height = 32;
         spacing = 6;
+        margin-left = 5;
+        margin-right = 5;
 
         modules-left = [ "hyprland/workspaces" "hyprland/submap" "pulseaudio" "group/media" ];
         modules-center = [ "hyprland/window" ];
@@ -105,6 +108,8 @@ in
           format = "{icon} {volume}%";
           format-muted = "󰖁 muted";
           format-icons.default = [ "󰕿" "󰖀" "󰕾" ];
+          scroll-step = 5;
+          tooltip-format = "{desc} · {volume}%";
           on-click = "pwvucontrol";
           on-click-right = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
         };
@@ -114,11 +119,22 @@ in
           format-ethernet = "󰈀 wired";
           format-disconnected = "󰤭 offline";
           tooltip-format = "{ifname} {ipaddr}";
+          tooltip-format-wifi = "{essid} · {signalStrength}%\n{ifname} {ipaddr}";
+          max-length = 24;
           on-click = "${terminal} --class nmtui -e nmtui";
         };
 
         cpu.format = " {usage}%";
-        memory.format = " {percentage}%";
+        memory = {
+          format = " {percentage}%";
+          tooltip-format = "{used:0.1f} / {total:0.1f} GiB used";
+        };
+
+        # Long titles would collide with the side modules on a laptop-width bar.
+        "hyprland/window" = {
+          max-length = 48;
+          separate-outputs = true;
+        };
 
         "group/power" = {
           orientation = "inherit";
@@ -128,7 +144,12 @@ in
         battery = {
           format = "{icon} {capacity}%";
           format-charging = "󰂄 {capacity}%";
+          format-plugged = "󰚥 {capacity}%";
+          format-full = "󰁹 full";
           format-icons = [ "󰁺" "󰁼" "󰁾" "󰂀" "󰁹" ];
+          format-time = "{H}h {M}m";
+          tooltip-format = "{timeTo} · {power:.1f} W\nClick: cycle power profile";
+          interval = 30;
           states = { warning = 30; critical = 15; };
           on-click = "${cyclePower}";
         };
@@ -151,10 +172,24 @@ in
           tooltip-format = "{:%A, %B %d %Y}";
         };
 
-        tray.spacing = 8;
+        tray = {
+          spacing = 8;
+          icon-size = 16;
+        };
       }];
 
       style = ''
+        /* Palette shared with Hyprland borders, hyprlock and mako (modules/hyprland). */
+        @define-color base     #2b303b;
+        @define-color surface  #3b4252;
+        @define-color overlay  #64727d;
+        @define-color muted    #9aa5b1;
+        @define-color text     #eceff4;
+        @define-color accent   #88c0d0;
+        @define-color good     #a3be8c;
+        @define-color warning  #ebcb8b;
+        @define-color critical #bf616a;
+
         * {
           font-family: "JetBrainsMono Nerd Font", monospace;
           font-size: 14px;
@@ -164,35 +199,71 @@ in
 
         window#waybar {
           background: transparent;
-          color: #fdfdfd;
+          color: @text;
         }
 
         #workspaces, #submap, #window, #media, #pulseaudio, #network,
         #cpu, #memory, #power, #clock, #tray {
-          background-color: rgba(43, 48, 59, 0.85);
-          border: 1px solid rgba(100, 114, 125, 0.5);
+          background-color: alpha(@base, 0.85);
+          border: 1px solid alpha(@overlay, 0.5);
           border-radius: 10px;
           padding: 0 12px;
           margin: 4px 0;
         }
 
+        /* Clickable pills: subtle lift on hover. */
+        #pulseaudio:hover, #network:hover, #clock:hover {
+          background-color: alpha(@surface, 0.95);
+          border-color: alpha(@accent, 0.5);
+        }
+
         #workspaces { padding: 0 4px; }
         #workspaces button {
           padding: 0 6px;
-          color: #9aa5b1;
+          color: @muted;
+          background: transparent;
           border-radius: 8px;
+          box-shadow: none;
+          text-shadow: none;
+        }
+        #workspaces button:hover {
+          background: alpha(@overlay, 0.4);
+          color: @text;
         }
         #workspaces button.active {
-          background-color: rgba(100, 114, 125, 0.6);
-          color: #fdfdfd;
+          background-color: alpha(@overlay, 0.6);
+          color: @accent;
         }
+        #workspaces button.urgent { color: @critical; }
+
+        #submap { color: @warning; border-color: alpha(@warning, 0.5); }
 
         window#waybar.empty #window { background: transparent; border: none; }
 
-        #battery { padding-right: 6px; }
-        #battery.warning  { color: #ebcb8b; }
-        #battery.critical { color: #bf616a; }
-        #pulseaudio.muted, #network.disconnected { color: #bf616a; }
+        /* Battery + power profile share one pill (#power). */
+        #power { padding: 0 6px; }
+        #battery, #power-profiles-daemon {
+          padding: 0 6px;
+          border-radius: 8px;
+        }
+        #battery:hover, #power-profiles-daemon:hover { background-color: alpha(@overlay, 0.4); }
+        #battery.charging, #battery.plugged, #battery.full { color: @good; }
+        #battery.warning:not(.charging)  { color: @warning; }
+        #battery.critical:not(.charging) {
+          color: @critical;
+          animation-name: blink;
+          animation-duration: 0.8s;
+          animation-timing-function: steps(12);
+          animation-iteration-count: infinite;
+          animation-direction: alternate;
+        }
+        @keyframes blink {
+          to { background-color: @critical; color: @base; }
+        }
+        #power-profiles-daemon.performance { color: @warning; }
+        #power-profiles-daemon.power-saver { color: @good; }
+
+        #pulseaudio.muted, #network.disconnected { color: @critical; }
 
         #media { padding: 0 6px; }
         #custom-prev, #custom-playpause, #custom-next {
@@ -200,9 +271,21 @@ in
           border-radius: 8px;
         }
         #custom-prev:hover, #custom-playpause:hover, #custom-next:hover {
-          background-color: rgba(100, 114, 125, 0.6);
+          background-color: alpha(@overlay, 0.6);
         }
-        #cava { padding: 0 6px; color: #9aa5b1; }
+        #cava { padding: 0 6px; color: @muted; }
+
+        #tray > .needs-attention { background-color: alpha(@critical, 0.6); border-radius: 8px; }
+
+        tooltip {
+          background-color: alpha(@base, 0.95);
+          border: 1px solid alpha(@accent, 0.6);
+          border-radius: 10px;
+        }
+        tooltip label {
+          color: @text;
+          padding: 4px 6px;
+        }
       '';
     };
   };

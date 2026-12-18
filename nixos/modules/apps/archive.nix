@@ -1,4 +1,4 @@
-{ config, pkgs, lib, ... }:
+{ pkgs, lib, ... }:
 
 # Thunar archive support: right-click Extract / Compress actions backed by
 # unar (extracts basically everything, incl. rar/7z/iso) and 7zz + tar (create).

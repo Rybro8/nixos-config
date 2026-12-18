@@ -3,6 +3,12 @@
 NixOS flake for my laptop: Hyprland (Lua config), Home Manager, LUKS2 + TPM2
 unlock, Secure Boot via lanzaboote, and a hardened network setup.
 
+## Status
+
+**Waydroid is under development**: the container, NAT and the Tailscale
+routing workaround (`modules/networking/waydroid.nix`) may not be fully
+working yet.
+
 ## Layout
 
 ```
@@ -21,6 +27,8 @@ nixos/
 dotfiles/        # configs not managed by Nix (rofi, zed)
 scripts/
   fill-hardware.sh # fills the disk UUID placeholders for this machine
+.github/workflows/
+  check.yml        # CI: evaluates the flake (no build) on every push/PR
 ```
 
 ## Using it on a new machine
@@ -53,7 +61,8 @@ scripts/
    `pamu2fcfg` as root registers the key for root instead. sudo also asks for
    root's password (`Defaults rootpw`), so make sure root has one.
 7. Build: `sudo nixos-rebuild switch --flake /etc/nixos#secure-desktop`
-   (afterwards the `rebuild` alias does this).
+   (afterwards the `rebuild` alias does this). Run the checks in
+   [Validate before switching](#validate-before-switching) first.
 8. TPM unlock: `sudo systemd-cryptenroll --tpm2-device=auto /dev/<luks-partition>`.
 
 Housekeeping is automatic: weekly `nix.gc` (keeps 14 days), store
@@ -61,3 +70,23 @@ optimisation, a 500M journal cap, and `fwupd` for firmware
 (`fwupdmgr refresh && fwupdmgr update`).
 
 Wallpapers are read from `~/Pictures/Wallpapers` (`SUPER+W` picks a random one).
+
+## Validate before switching
+
+Catch mistakes before they reach the boot menu (run from `/etc/nixos`, or
+from `nixos/` in the repo):
+
+```
+nix flake check --no-build                          # evaluate everything (what CI runs)
+nix fmt                                             # format all .nix files with nixfmt
+nixos-rebuild build --flake .#secure-desktop        # build without activating
+nix run nixpkgs#nvd -- diff /run/current-system result  # optional: what changes
+sudo nixos-rebuild test --flake .#secure-desktop    # activate, not the boot default
+sudo nixos-rebuild switch --flake .#secure-desktop
+```
+
+`nix flake check` without `--no-build` also builds the whole system (it is
+exposed as `checks.x86_64-linux.secure-desktop`). `nixos-rebuild test` is
+undone by a reboot, so it is the safe way to try changes to sudo/U2F, PAM
+or networking. A failed `switch` can be rolled back from the boot menu or
+with `sudo nixos-rebuild switch --rollback`.

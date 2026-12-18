@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   home.packages = with pkgs; [
@@ -13,7 +13,6 @@
     wl-clipboard
     cliphist
     rofi
-    mako
     btop
     zed-editor
     vlc

@@ -1,1 +1,43 @@
+configuration {
+    font:       "JetBrainsMono Nerd Font 12";
+    // sidebar-v2 lays apps out as an icon grid, so icons must be on.
+    show-icons: true;
+}
+
 @theme "sidebar-v2"
+
+// Recolour sidebar-v2 to the desktop palette (same as waybar, hyprlock, mako);
+// layout, sizes and shape stay the theme's own.
+window {
+    background-color: #2b303be6;
+    border-color:     #88c0d0;
+    text-color:       #eceff4;
+}
+prompt, entry, textbox-end, num-filtered-rows {
+    background-color: #3b4252;
+    text-color:       #eceff4;
+}
+prompt, textbox-end {
+    background-color: #64727d;
+}
+textbox-current-entry {
+    background-color: #88c0d0;
+    text-color:       #2b303b;
+}
+element selected normal {
+    background-color: #81a1c1;
+}
+element normal active, element alternate active {
+    text-color: #88c0d0;
+}
+element selected active {
+    background-color: #88c0d0;
+    text-color:       #2b303b;
+}
+element normal urgent, element alternate urgent {
+    text-color: #bf616a;
+}
+element selected urgent {
+    background-color: #bf616a;
+    text-color:       #2b303b;
+}

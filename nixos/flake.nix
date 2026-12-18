@@ -14,6 +14,14 @@
   };
 
   outputs = { self, nixpkgs, home-manager, lanzaboote, ... }@inputs: {
+    # `nix fmt` formats every .nix file in the repo with nixfmt (RFC style).
+    formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
+
+    # `nix flake check` already evaluates this system's toplevel; this alias
+    # makes `nix build .#checks.x86_64-linux.secure-desktop` do a full build.
+    checks.x86_64-linux.secure-desktop =
+      self.nixosConfigurations."secure-desktop".config.system.build.toplevel;
+
     nixosConfigurations."secure-desktop" = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       # Lets modules take `inputs` as an argument if they ever need a flake input.

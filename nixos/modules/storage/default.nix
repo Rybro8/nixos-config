@@ -1,9 +1,8 @@
-{ config, pkgs, lib, ... }:
+{ lib, ... }:
 
 {
   # LUKS device and partition UUIDs come from hardware-configuration.nix.
-  # tpm2-device=auto only takes effect with the systemd initrd
-  # (boot.initrd.systemd.enable, set in modules/crypto).
+  # tpm2-device=auto is handled by the systemd initrd (the only initrd now).
   boot.initrd.luks.devices."cryptroot" = {
     crypttabExtraOpts = [ "tpm2-device=auto" ];
     # Pass TRIM through dm-crypt; without it services.fstrim does nothing.
@@ -58,8 +57,7 @@
 
   services.fstrim.enable = true;
 
-  # Monthly checksum scrub. All subvolumes share one filesystem, so scrub "/"
-  # only (the default would scrub every btrfs mount point, i.e. three times).
+  # Monthly checksum scrub of the one btrfs filesystem behind all subvolumes.
   services.btrfs.autoScrub = {
     enable = true;
     interval = "monthly";

@@ -4,8 +4,8 @@
 { pkgs, ... }:
 
 {
-  # Also enabled (with package = waydroid-nftables) in desktop/default.nix.
-  virtualisation.waydroid.enable = true;
+  # virtualisation.waydroid itself (enable + package = waydroid-nftables) is set
+  # in desktop/default.nix; this file only adds the networking around it.
 
   # waydroid0 is locked down in networking/default.nix: only DHCP (67/udp) and
   # DNS (53) to the host are allowed, so Android can't reach other host services.

@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ lib, ... }:
 
 {
   imports = [
@@ -23,18 +23,22 @@
     options = "--delete-older-than 14d";
   };
 
-  # Firmware blobs + CPU microcode (microcode options live in modules/crypto),
-  # and fwupd for BIOS/SSD/dock updates: `fwupdmgr refresh && fwupdmgr update`.
+  # Firmware blobs + CPU microcode (Intel: hardware-configuration.nix, AMD
+  # fallback: modules/crypto), and fwupd for BIOS/SSD/dock updates:
+  # `fwupdmgr refresh && fwupdmgr update`.
   hardware.enableRedistributableFirmware = true;
   services.fwupd.enable = true;
 
+  # Intel thermal daemon (the CPU is Intel, see kvm-intel in hardware-configuration.nix).
+  # Runs alongside power-profiles-daemon (desktop/waybar.nix); no TLP here to clash with.
+  # mkDefault so a host whose firmware handles thermals better can turn it off.
+  services.thermald.enable = lib.mkDefault true;
+
   # Keep the journal from slowly eating the root subvolume.
-  # A drop-in works whatever shape the services.journald options take.
-  environment.etc."systemd/journald.conf.d/size.conf".text = ''
-    [Journal]
-    SystemMaxUse=500M
-    MaxRetentionSec=1month
-  '';
+  services.journald.settings.Journal = {
+    SystemMaxUse = "500M";
+    MaxRetentionSec = "1month";
+  };
 
   nixpkgs.config.allowUnfreePredicate = pkg:
     builtins.elem (lib.getName pkg) [
@@ -42,7 +46,6 @@
       "steam"
       "steam-unwrapped"
       "claude-code"
-      "lsfg-vk"
       "burpsuite"
       "obsidian"
       "discord"

@@ -18,7 +18,7 @@ nixos/
   home.nix                   # Home Manager entry point
   hardware-configuration.nix # machine-specific (placeholders, see below)
   modules/
-    crypto/      # lanzaboote, TPM, U2F sudo, sysctl hardening
+    crypto/      # lanzaboote, TPM, U2F (all logins), sysctl hardening
     storage/     # btrfs subvolumes, zram, tmpfs /tmp
     networking/  # NetworkManager MAC randomisation, DNS-over-TLS, firewall, Waydroid NAT (under development)
     desktop/     # Hyprland, PipeWire, Docker, Tailscale, Steam, Waybar, wallpaper
@@ -55,8 +55,9 @@ scripts/
    `sudo sbctl create-keys`, switch back to lanzaboote and rebuild, check with
    `sudo sbctl verify`, put the firmware in Setup Mode, then
    `sudo sbctl enroll-keys --microsoft` and reboot with Secure Boot on.
-6. **U2F sudo is required.** Register a key before you rebuild, or you will lock
-   yourself out of sudo: `pamu2fcfg -u rybro | sudo tee /etc/u2f_keys`.
+6. **A U2F key is required for every login**: ly, hyprlock (including after
+   auto-lock), su, polkit and sudo. Register a key before you rebuild, or you
+   will lock yourself out of the whole system: `pamu2fcfg -u rybro | sudo tee /etc/u2f_keys`.
    The line must start with the user who runs sudo, so pass `-u`; running plain
    `pamu2fcfg` as root registers the key for root instead. sudo also asks for
    root's password (`Defaults rootpw`), so make sure root has one.

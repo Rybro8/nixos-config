@@ -33,12 +33,10 @@
   # Only wheel members may even execute the sudo binary.
   security.sudo.execWheelOnly = true;
 
-  # REVIEW: u2f.enable makes every PAM service's u2fAuth default to true, so
-  # with control = "required" ly login, hyprlock, su, polkit etc. also demand
-  # the key (and fail if /etc/u2f_keys is missing), not just sudo as the README
-  # says. With hypridle auto-locking, leaving the key behind means hyprlock
-  # can't be unlocked. For sudo-only: set enable = false here and keep
-  # services.sudo.u2f.enable (settings below are still used).
+  # Intentional: the U2F key is required for EVERY PAM service (ly login,
+  # hyprlock, su, polkit, sudo...). Without the key, or with /etc/u2f_keys
+  # missing, nothing can authenticate -- including unlocking after hypridle
+  # auto-locks. Recovery is a live USB + the LUKS passphrase.
   security.pam.u2f = {
     enable = true;
     control = "required";

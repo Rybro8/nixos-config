@@ -16,6 +16,8 @@
   outputs = { self, nixpkgs, home-manager, lanzaboote, ... }@inputs: {
     nixosConfigurations."secure-desktop" = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
+      # Lets modules take `inputs` as an argument if they ever need a flake input.
+      specialArgs = { inherit inputs; };
       modules = [
         ./hardware-configuration.nix
         ./configuration.nix
@@ -24,6 +26,9 @@
         {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
+          # Move a pre-existing dotfile aside instead of failing activation.
+          home-manager.backupFileExtension = "hm-backup";
+          home-manager.extraSpecialArgs = { inherit inputs; };
           home-manager.users.rybro = import ./home.nix;
         }
       ];

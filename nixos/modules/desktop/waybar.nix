@@ -33,6 +33,8 @@ let
 in
 {
   services.power-profiles-daemon.enable = true;
+  # Battery reporting over D-Bus + a safe action (hybrid sleep) at critical charge.
+  services.upower.enable = true;
 
   home-manager.users.rybro = { pkgs, ... }: {
     home.packages = with pkgs; [

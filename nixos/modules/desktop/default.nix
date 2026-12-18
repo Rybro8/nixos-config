@@ -12,6 +12,12 @@
 
   security.pam.services.hyprlock = {};
 
+  # programs.hyprland only adds the hyprland portal (screencast/screenshot);
+  # the GTK portal provides the file chooser and settings interfaces.
+  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+  # Backend for the hyprpolkitagent started in hyprland/default.nix
+  security.polkit.enable = true;
+
   #Pipewire
   security.rtkit.enable = true;
   services.pipewire = {

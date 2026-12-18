@@ -22,6 +22,8 @@
       -- Autostart
       hl.on("hyprland.start", function()
         hl.exec_cmd("hypridle")
+        -- Polkit agent for GUI auth prompts (mounts, pkexec, etc.)
+        hl.exec_cmd("${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent")
         hl.exec_cmd("awww-daemon")
         hl.exec_cmd("wallselect")
         hl.exec_cmd("wl-paste --type text --watch cliphist store")
@@ -62,6 +64,29 @@
       hl.bind("XF86AudioPrev",    hl.dsp.exec_cmd("playerctl previous"),                           { locked = true })
     '';
   };
+
+  # hypridle is started from the autostart above but exits without a config file.
+  # Lock after idle and before suspend (lid close / systemctl suspend).
+  # REVIEW: add a dpms-off listener / idle suspend if wanted; the dispatcher syntax
+  # for `hyprctl dispatch dpms` under the Lua config was not verified here.
+  xdg.configFile."hypr/hypridle.conf".text = ''
+    general {
+      lock_cmd = pidof hyprlock || hyprlock
+      before_sleep_cmd = loginctl lock-session
+      ignore_dbus_inhibit = false
+    }
+
+    listener {
+      timeout = 150
+      on-timeout = brightnessctl -s set 10%
+      on-resume = brightnessctl -r
+    }
+
+    listener {
+      timeout = 300
+      on-timeout = loginctl lock-session
+    }
+  '';
 
   programs.hyprlock = {
     enable = true;

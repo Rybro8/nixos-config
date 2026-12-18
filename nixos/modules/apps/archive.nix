@@ -5,7 +5,7 @@
 let
   archiveTool = pkgs.writeShellApplication {
     name = "thunar-archive";
-    runtimeInputs = with pkgs; [ unar _7zz gnutar zstd xz gzip bzip2 zenity libnotify coreutils gnugrep ];
+    runtimeInputs = with pkgs; [ unar _7zz gnutar zstd xz gzip bzip2 zenity libnotify coreutils gnugrep gnused ];
     text = ''
       title="Archive"
       mode="''${1:-}"; shift || true
@@ -54,6 +54,7 @@ let
             if run "Extracting $name…" zstd -q -d -o "$(unique "$dest/$(stem "$f")" "")" -- "$f"; then return 0; fi
             fail "Could not extract <b>$name</b>"; return 1 ;;
         esac
+        # REVIEW: confirm unar's option parser accepts `--` (else it's taken as a filename)
         if run "Extracting $name…" unar -q -r -o "$dest" "$@" -- "$f"; then
           return 0
         fi

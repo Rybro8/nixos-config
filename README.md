@@ -40,14 +40,24 @@ scripts/
    On different hardware, use `nixos-generate-config --show-hardware-config`
    for the kernel modules too.
 4. Change the user name `rybro` in `flake.nix`, `configuration.nix`, `home.nix`
-   and `modules/desktop/waybar.nix`.
+   and `modules/desktop/waybar.nix`. The host name (`carbon`) is in
+   `modules/networking/default.nix`; the flake output stays `secure-desktop`.
 5. Secure Boot: for the first build, disable `boot.lanzaboote` and enable
    systemd-boot in `modules/crypto/default.nix`. After booting, run
-   `sudo sbctl create-keys`, enroll them, then switch back.
+   `sudo sbctl create-keys`, switch back to lanzaboote and rebuild, check with
+   `sudo sbctl verify`, put the firmware in Setup Mode, then
+   `sudo sbctl enroll-keys --microsoft` and reboot with Secure Boot on.
 6. **U2F sudo is required.** Register a key before you rebuild, or you will lock
-   yourself out of sudo: `pamu2fcfg > /etc/u2f_keys` (as root).
+   yourself out of sudo: `pamu2fcfg -u rybro | sudo tee /etc/u2f_keys`.
+   The line must start with the user who runs sudo, so pass `-u`; running plain
+   `pamu2fcfg` as root registers the key for root instead. sudo also asks for
+   root's password (`Defaults rootpw`), so make sure root has one.
 7. Build: `sudo nixos-rebuild switch --flake /etc/nixos#secure-desktop`
    (afterwards the `rebuild` alias does this).
 8. TPM unlock: `sudo systemd-cryptenroll --tpm2-device=auto /dev/<luks-partition>`.
+
+Housekeeping is automatic: weekly `nix.gc` (keeps 14 days), store
+optimisation, a 500M journal cap, and `fwupd` for firmware
+(`fwupdmgr refresh && fwupdmgr update`).
 
 Wallpapers are read from `~/Pictures/Wallpapers` (`SUPER+W` picks a random one).

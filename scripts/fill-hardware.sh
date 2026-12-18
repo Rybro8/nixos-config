@@ -88,7 +88,11 @@ info "LUKS partition: $luks_dev  UUID=$luks_uuid"
 info "EFI partition:  $efi_dev  UUID=$efi_uuid"
 
 [ -f "$target" ] || die "$target not found (copy the repo's nixos/ there first)"
-grep -q 'REPLACE-WITH-' "$target" || die "$target has no placeholders left; nothing to do"
+if ! grep -q 'REPLACE-WITH-' "$target"; then
+  # Already filled: re-running is a no-op, not an error.
+  info "$target has no placeholders left; nothing to do"
+  exit 0
+fi
 
 if [ "$dry_run" = 1 ]; then
   info "dry run, $target would change like this:"

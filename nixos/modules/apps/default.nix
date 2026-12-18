@@ -4,21 +4,21 @@
   home.packages = with pkgs; [
     firefox
     thunar
-    fastfetch
-    waybar
+    # fastfetch, waybar, cava: installed by programs.fastfetch / programs.waybar
+    # (desktop/waybar.nix) / programs.cava below.
     burpsuite
     chromium
     hyprpaper
-    hypridle
+    hypridle # configured via xdg.configFile."hypr/hypridle.conf" (modules/hyprland)
     wl-clipboard
     cliphist
     rofi
     mako
     btop
     zed-editor
-    cava
     vlc
-    waydroid
+    # waydroid: provided system-wide as waydroid-nftables (desktop/default.nix);
+    # the plain package here shadowed it on PATH with the iptables variant.
     wineWow64Packages.stable
     winetricks
     protonup-qt

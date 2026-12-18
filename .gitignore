@@ -3,11 +3,20 @@
 *.save
 *.pre-*
 *~
+*.swp
+*.orig
+*.rej
+# Home Manager backupFileExtension (flake.nix)
+*.hm-backup
 result
 result-*
+.direnv/
 # never commit secrets or machine keys
 *.key
 *.pem
 id_*
 u2f_keys
 secrets/
+.env
+*.p12
+*.pfx
